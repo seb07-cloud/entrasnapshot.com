@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entrasnapshot.com/baselines/schema/baseline.schema.json",
+  "title": "Entra Snapshot Compliance Baseline",
+  "description": "Schema for compliance baseline definitions used by Entra Snapshot to compare tenant configuration against industry frameworks.",
+  "type": "object",
+  "required": ["framework", "profiles", "category_coverage", "controls"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "framework": {
+      "type": "object",
+      "required": ["name", "version", "release_date", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Official name of the compliance framework"
+        },
+        "version": {
+          "type": "string",
+          "description": "Version identifier of the framework"
+        },
+        "release_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Release date of this framework version (YYYY-MM-DD)"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL to the official framework documentation"
+        },
+        "license": {
+          "type": "string",
+          "description": "License under which the framework is published"
+        },
+        "issuing_organization": {
+          "type": "string",
+          "description": "Organization that publishes the framework"
+        }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Machine-readable profile identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable profile name"
+          },
+          "description": {
+            "type": "string",
+            "description": "What this profile represents and when to use it"
+          }
+        }
+      }
+    },
+    "category_coverage": {
+      "type": "object",
+      "description": "Coverage status for each of Entra Snapshot's 18 configuration categories",
+      "required": [
+        "conditional_access_policies",
+        "named_locations",
+        "authentication_methods",
+        "authorization_and_consent",
+        "token_lifetime_policies",
+        "token_issuance_policies",
+        "role_definitions",
+        "role_assignments",
+        "directory_settings",
+        "organization_branding",
+        "device_registration_policy",
+        "cross_tenant_access",
+        "identity_providers",
+        "domain_configuration",
+        "claims_mapping_policies",
+        "home_realm_discovery",
+        "auth_strength_policies",
+        "activity_timeout_policies"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z_]+$": {
+          "type": "object",
+          "required": ["status"],
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["covered", "indirect", "not_applicable"],
+              "description": "covered = direct controls exist; indirect = referenced by other controls; not_applicable = framework does not address this area"
+            },
+            "control_count": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of controls that directly map to this category"
+            },
+            "note": {
+              "type": "string",
+              "description": "Explanation for indirect or not_applicable status"
+            },
+            "rationale": {
+              "type": "string",
+              "description": "Why this category is not applicable to the framework"
+            }
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "description", "profiles", "category", "category_mapped", "references"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Official control identifier from the framework"
+          },
+          "title": {
+            "type": "string",
+            "description": "Official control title"
+          },
+          "description": {
+            "type": "string",
+            "description": "What this control requires"
+          },
+          "profiles": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1,
+            "description": "Which profiles this control belongs to (must reference profile IDs)"
+          },
+          "category": {
+            "type": "string",
+            "description": "Entra Snapshot category this maps to, or proposed category if not yet supported"
+          },
+          "category_mapped": {
+            "type": "boolean",
+            "description": "true if category is one of the existing 18 Entra Snapshot categories"
+          },
+          "future_category": {
+            "type": "string",
+            "description": "Proposed Entra Snapshot category name if category_mapped is false"
+          },
+          "automated": {
+            "type": "boolean",
+            "description": "Whether this control can be checked automatically"
+          },
+          "recommendation": {
+            "type": "object",
+            "description": "Expected configuration values for compliance",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Type of configuration object this applies to"
+              },
+              "expected": {
+                "type": "object",
+                "description": "Expected configuration values",
+                "additionalProperties": true
+              }
+            }
+          },
+          "rationale": {
+            "type": "string",
+            "description": "Why this control matters for security"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["verified", "verify"],
+            "description": "verified = sourced directly from official document; verify = should be double-checked against official source"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["title", "url"],
+              "additionalProperties": false,
+              "properties": {
+                "title": { "type": "string" },
+                "url": { "type": "string", "format": "uri" }
+              }
+            },
+            "minItems": 1,
+            "description": "Links to authoritative source documents"
+          }
+        }
+      }
+    }
+  }
+}

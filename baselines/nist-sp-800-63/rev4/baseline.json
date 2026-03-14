@@ -1,0 +1,627 @@
+{
+  "$schema": "../../schema/baseline.schema.json",
+  "framework": {
+    "name": "NIST SP 800-63 Digital Identity Guidelines",
+    "version": "Revision 4",
+    "release_date": "2025-07-31",
+    "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final",
+    "license": "Public Domain (U.S. Government Work)",
+    "issuing_organization": "National Institute of Standards and Technology (NIST)"
+  },
+  "profiles": [
+    {
+      "id": "aal1",
+      "name": "AAL1 - Basic Confidence",
+      "description": "Basic confidence that the claimant controls an authenticator bound to the subscriber account. Single-factor or multi-factor authentication. Not recommended by Microsoft — use AAL2 at minimum."
+    },
+    {
+      "id": "aal2",
+      "name": "AAL2 - High Confidence",
+      "description": "High confidence via proof of possession and control of two distinct authentication factors. Requires multi-factor authentication with FIPS 140 Level 1 validation. 12-hour reauth, 30-minute inactivity timeout."
+    },
+    {
+      "id": "aal3",
+      "name": "AAL3 - Very High Confidence",
+      "description": "Very high confidence via cryptographic proof of key possession. Requires hardware-protected multi-factor cryptographic authenticator with FIPS 140 Level 2+ overall and Level 3 physical security. 12-hour reauth, 15-minute inactivity timeout. Phishing-resistant required."
+    }
+  ],
+  "category_coverage": {
+    "conditional_access_policies": {
+      "status": "covered",
+      "control_count": 3,
+      "note": "Sign-in frequency, session controls, and authentication strength enforcement are implemented via Conditional Access"
+    },
+    "named_locations": {
+      "status": "not_applicable",
+      "rationale": "NIST SP 800-63 does not define location-based access requirements"
+    },
+    "authentication_methods": {
+      "status": "covered",
+      "control_count": 3,
+      "note": "Core requirement — defines permitted authenticator types at each AAL level"
+    },
+    "authorization_and_consent": {
+      "status": "not_applicable",
+      "rationale": "NIST SP 800-63 addresses authentication, not authorization or application consent"
+    },
+    "token_lifetime_policies": {
+      "status": "covered",
+      "control_count": 2,
+      "note": "Reauthentication intervals are defined for AAL2 (12 hours) and AAL3 (12 hours)"
+    },
+    "token_issuance_policies": {
+      "status": "not_applicable",
+      "rationale": "NIST SP 800-63 does not define token issuance requirements; it addresses authentication, not authorization token formats"
+    },
+    "role_definitions": {
+      "status": "not_applicable",
+      "rationale": "NIST SP 800-63 addresses authentication assurance, not role-based access control"
+    },
+    "role_assignments": {
+      "status": "not_applicable",
+      "rationale": "NIST SP 800-63 addresses authentication assurance, not role management"
+    },
+    "directory_settings": {
+      "status": "indirect",
+      "note": "NIST SP 800-63B recommends against periodic password rotation, which affects directory password policies"
+    },
+    "organization_branding": {
+      "status": "not_applicable",
+      "rationale": "NIST SP 800-63 does not address organization branding"
+    },
+    "device_registration_policy": {
+      "status": "covered",
+      "control_count": 1,
+      "note": "AAL3 requires hardware cryptographic modules, which relates to device registration and compliance requirements"
+    },
+    "cross_tenant_access": {
+      "status": "indirect",
+      "note": "NIST SP 800-63C (Federation and Assertions) addresses federated identity which relates to cross-tenant access, but specific cross-tenant settings are not prescribed"
+    },
+    "identity_providers": {
+      "status": "indirect",
+      "note": "NIST SP 800-63C defines Federation Assurance Levels (FAL) which apply to identity provider configuration"
+    },
+    "domain_configuration": {
+      "status": "not_applicable",
+      "rationale": "NIST SP 800-63 does not define domain configuration requirements"
+    },
+    "claims_mapping_policies": {
+      "status": "not_applicable",
+      "rationale": "NIST SP 800-63 does not define claims mapping requirements"
+    },
+    "home_realm_discovery": {
+      "status": "not_applicable",
+      "rationale": "NIST SP 800-63 does not define home realm discovery requirements"
+    },
+    "auth_strength_policies": {
+      "status": "covered",
+      "control_count": 3,
+      "note": "Authentication strength policies directly implement AAL requirements by defining which methods meet each assurance level"
+    },
+    "activity_timeout_policies": {
+      "status": "covered",
+      "control_count": 2,
+      "note": "Inactivity timeout requirements: 30 minutes for AAL2, 15 minutes for AAL3"
+    }
+  },
+  "controls": [
+    {
+      "id": "NIST.AAL1.AUTH",
+      "title": "AAL1 Permitted Authenticator Types",
+      "description": "AAL1 requires single-factor or multi-factor authentication. Permitted methods include passwords, any Microsoft Entra multi-factor method, and any single-factor authenticator. Microsoft recommends selecting phishing-resistant AAL2 authenticators at minimum.",
+      "profiles": ["aal1"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "authentication_methods_policy",
+        "expected": {
+          "minimumRequirement": "single_factor_or_multifactor",
+          "permittedMethods": [
+            "password",
+            "microsoftAuthenticator",
+            "fido2SecurityKey",
+            "windowsHelloForBusiness",
+            "softwareCertificate",
+            "hardwareCertificate",
+            "sms",
+            "voiceCall",
+            "oathTokens"
+          ],
+          "note": "All standard authentication methods satisfy AAL1. Microsoft recommends AAL2 at minimum."
+        }
+      },
+      "rationale": "AAL1 provides basic assurance that the claimant controls an authenticator bound to their account. Password-only authentication is permitted but strongly discouraged.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "NIST SP 800-63B-4 - Authenticator Assurance Levels",
+          "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final"
+        },
+        {
+          "title": "Achieve NIST AAL1 with Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-1"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL2.AUTH",
+      "title": "AAL2 Permitted Authenticator Types",
+      "description": "AAL2 requires multi-factor authentication via either a multi-factor authenticator or two single-factor authenticators. Recommended: multi-factor cryptographic authenticator (phishing-resistant). Permitted Microsoft Entra methods include FIDO2 security keys, Windows Hello for Business, platform SSO for macOS, passkey in Microsoft Authenticator, multi-factor certificate, or password combined with a second factor.",
+      "profiles": ["aal2"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "authentication_methods_policy",
+        "expected": {
+          "minimumRequirement": "multifactor",
+          "recommendedMethods": [
+            "fido2SecurityKey",
+            "windowsHelloForBusiness_softwareTPM",
+            "windowsHelloForBusiness_hardwareTPM",
+            "platformSSO_macOS",
+            "passkey_microsoftAuthenticator",
+            "multifactorSoftwareCertificate",
+            "multifactorHardwareCertificate"
+          ],
+          "additionalMethods": [
+            "password_plus_microsoftAuthenticatorPush",
+            "password_plus_microsoftAuthenticatorOTP",
+            "password_plus_oathHardwareToken",
+            "password_plus_oathSoftwareToken",
+            "password_plus_sms",
+            "password_plus_singleFactorCertificate"
+          ]
+        }
+      },
+      "rationale": "AAL2 provides high confidence that the claimant controls authenticators bound to the subscriber account. Multi-factor cryptographic authenticators are recommended as they are phishing-resistant and eliminate password-based attacks.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "NIST SP 800-63B-4 - Authenticator Assurance Levels",
+          "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final"
+        },
+        {
+          "title": "Achieve NIST AAL2 with Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-2"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL3.AUTH",
+      "title": "AAL3 Permitted Authenticator Types",
+      "description": "AAL3 requires a hardware-protected multi-factor cryptographic authenticator providing phishing resistance. Permitted Microsoft Entra methods: FIDO2 security key, Windows Hello for Business with hardware TPM, platform SSO for macOS (Secure Enclave), multi-factor hardware protected certificate, or passkey in Microsoft Authenticator (partial, platform-dependent). Alternatively: password plus single-factor hardware protected certificate.",
+      "profiles": ["aal3"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "authentication_methods_policy",
+        "expected": {
+          "minimumRequirement": "multifactor_cryptographic_hardware",
+          "recommendedMethods": [
+            "fido2SecurityKey_FIPS140L2",
+            "windowsHelloForBusiness_hardwareTPM_FIPS140L2",
+            "platformSSO_macOS_SecureEnclave",
+            "multifactorHardwareCertificate"
+          ],
+          "additionalMethods": [
+            "passkey_microsoftAuthenticator_FIPS140L2",
+            "password_plus_singleFactorHardwareCertificate"
+          ],
+          "fipsRequirement": {
+            "multifactor": "FIPS 140 Level 2 Overall, Level 3 Physical Security",
+            "singleFactor": "FIPS 140 Level 1 Overall, Level 3 Physical Security"
+          }
+        }
+      },
+      "rationale": "AAL3 provides very high confidence through hardware-bound cryptographic proof of key possession. The authenticator must use non-exportable private keys stored in hardware meeting FIPS 140 Level 2 or higher.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "NIST SP 800-63B-4 - Authenticator Assurance Levels",
+          "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final"
+        },
+        {
+          "title": "Achieve NIST AAL3 with Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-3"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL2.STRENGTH",
+      "title": "AAL2 Authentication Strength Policy",
+      "description": "Configure a Microsoft Entra authentication strength policy that permits only AAL2-compliant methods. Use the built-in 'Multifactor authentication' strength or create a custom strength policy that includes only AAL2-permitted authenticator combinations.",
+      "profiles": ["aal2"],
+      "category": "auth_strength_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "authentication_strength_policy",
+        "expected": {
+          "allowedCombinations": [
+            "fido2",
+            "windowsHelloForBusiness",
+            "x509CertificateMultiFactor",
+            "deviceBasedPush",
+            "password,microsoftAuthenticatorPush",
+            "password,softwareOath",
+            "password,hardwareOath",
+            "password,sms",
+            "password,x509CertificateSingleFactor"
+          ]
+        }
+      },
+      "rationale": "Authentication strength policies enforce which authentication method combinations are accepted, ensuring all sign-ins meet the required assurance level.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Microsoft Entra authentication strength overview",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths"
+        },
+        {
+          "title": "Achieve NIST AAL2 with Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-2"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL3.STRENGTH",
+      "title": "AAL3 Authentication Strength Policy",
+      "description": "Configure a Microsoft Entra authentication strength policy that permits only AAL3-compliant methods. Create a custom strength policy limited to FIDO2 security keys, Windows Hello for Business with hardware TPM, hardware-protected certificates, and platform SSO for macOS.",
+      "profiles": ["aal3"],
+      "category": "auth_strength_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "authentication_strength_policy",
+        "expected": {
+          "allowedCombinations": [
+            "fido2",
+            "windowsHelloForBusiness",
+            "x509CertificateMultiFactor"
+          ],
+          "note": "Only hardware-backed multi-factor cryptographic authenticators meeting FIPS 140 Level 2+ Overall"
+        }
+      },
+      "rationale": "AAL3 strength policies restrict authentication to hardware-backed cryptographic methods that provide verifier impersonation resistance and meet strict FIPS requirements.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Microsoft Entra authentication strength overview",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths"
+        },
+        {
+          "title": "Achieve NIST AAL3 with Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-3"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL1.STRENGTH",
+      "title": "AAL1 Authentication Strength Policy",
+      "description": "AAL1 accepts any single-factor or multi-factor authenticator. No specific authentication strength policy restriction is required beyond enabling at least one authentication method.",
+      "profiles": ["aal1"],
+      "category": "auth_strength_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "authentication_strength_policy",
+        "expected": {
+          "minimumRequirement": "any_single_or_multifactor",
+          "note": "Default authentication methods policy is sufficient for AAL1. Microsoft recommends AAL2 at minimum."
+        }
+      },
+      "rationale": "AAL1 has the lowest assurance requirements and accepts all standard authentication methods. Organizations should target AAL2 or higher.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Achieve NIST AAL1 with Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-1"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL2.REAUTH",
+      "title": "AAL2 Reauthentication Interval",
+      "description": "Configure user sign-in frequency to 12 hours via Conditional Access session controls. Reauthentication every 12 hours is required regardless of user activity. Presenting something you know or are is required for reauthentication.",
+      "profiles": ["aal2"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_session_control",
+        "expected": {
+          "signInFrequency": {
+            "value": 12,
+            "type": "hours",
+            "isEnabled": true
+          }
+        }
+      },
+      "rationale": "Periodic reauthentication limits the duration an attacker can use a stolen session. The 12-hour interval balances security with user productivity.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Achieve NIST AAL2 with Microsoft Entra ID - Reauthentication",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-2#reauthentication"
+        },
+        {
+          "title": "NIST SP 800-63B-4 Section 4.2 - AAL2 Requirements",
+          "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL3.REAUTH",
+      "title": "AAL3 Reauthentication Interval",
+      "description": "Configure user sign-in frequency to 12 hours via Conditional Access session controls. Reauthentication every 12 hours is required regardless of user activity. Both authentication factors must be presented for reauthentication at AAL3.",
+      "profiles": ["aal3"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_session_control",
+        "expected": {
+          "signInFrequency": {
+            "value": 12,
+            "type": "hours",
+            "isEnabled": true
+          }
+        }
+      },
+      "rationale": "AAL3 requires the same 12-hour reauthentication interval as AAL2, but both factors must be presented during reauthentication rather than just one.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Achieve NIST AAL3 with Microsoft Entra ID - Reauthentication",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-3#reauthentication"
+        },
+        {
+          "title": "NIST SP 800-63B-4 Section 4.3 - AAL3 Requirements",
+          "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL2.REAUTH_FREQUENCY",
+      "title": "AAL2 Token Lifetime - 12 Hour Maximum",
+      "description": "Set token lifetime policies to enforce a maximum session duration of 12 hours. This complements the Conditional Access sign-in frequency control by ensuring tokens themselves expire within the required window.",
+      "profiles": ["aal2"],
+      "category": "token_lifetime_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "token_lifetime_policy",
+        "expected": {
+          "accessTokenLifetime": "maximum 1 hour (recommended)",
+          "signInFrequency": "12 hours (enforced via Conditional Access)"
+        }
+      },
+      "rationale": "Token lifetime policies work with Conditional Access sign-in frequency to ensure the 12-hour reauthentication requirement is met even if session management relies on token expiration.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Configurable token lifetimes in Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes"
+        },
+        {
+          "title": "Achieve NIST AAL2 with Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-2"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL3.REAUTH_FREQUENCY",
+      "title": "AAL3 Token Lifetime - 12 Hour Maximum",
+      "description": "Set token lifetime policies to enforce a maximum session duration of 12 hours for AAL3 resources. Both factors must be re-presented at reauthentication.",
+      "profiles": ["aal3"],
+      "category": "token_lifetime_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "token_lifetime_policy",
+        "expected": {
+          "accessTokenLifetime": "maximum 1 hour (recommended)",
+          "signInFrequency": "12 hours (enforced via Conditional Access)"
+        }
+      },
+      "rationale": "AAL3 has the same 12-hour maximum session duration as AAL2, but requires both factors during reauthentication for higher assurance.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Configurable token lifetimes in Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes"
+        },
+        {
+          "title": "Achieve NIST AAL3 with Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-3"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL2.INACTIVITY",
+      "title": "AAL2 Inactivity Timeout - 30 Minutes",
+      "description": "Set session inactivity timeout to 30 minutes. Implement via OS-level device lock (using Configuration Manager, GPO, or Intune) that requires local authentication to unlock. This is a compensating control permitted by NIST.",
+      "profiles": ["aal2"],
+      "category": "activity_timeout_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "activity_timeout_policy",
+        "expected": {
+          "inactivityTimeout": {
+            "value": 30,
+            "unit": "minutes"
+          },
+          "implementation": "OS-level device lock via Configuration Manager, GPO, or Intune requiring local authentication to unlock"
+        }
+      },
+      "rationale": "Inactivity timeouts protect unattended sessions from unauthorized access. The 30-minute threshold balances security with usability for AAL2 environments.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Achieve NIST AAL2 with Microsoft Entra ID - Reauthentication",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-2#reauthentication"
+        },
+        {
+          "title": "NIST SP 800-63B-4 Section 4.2",
+          "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL3.INACTIVITY",
+      "title": "AAL3 Inactivity Timeout - 15 Minutes",
+      "description": "Set session inactivity timeout to 15 minutes. Implement via OS-level device lock (using Configuration Manager, GPO, or Intune) that requires local authentication to unlock. More restrictive than AAL2 due to higher assurance requirements.",
+      "profiles": ["aal3"],
+      "category": "activity_timeout_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "activity_timeout_policy",
+        "expected": {
+          "inactivityTimeout": {
+            "value": 15,
+            "unit": "minutes"
+          },
+          "implementation": "OS-level device lock via Configuration Manager, GPO, or Intune requiring local authentication to unlock"
+        }
+      },
+      "rationale": "AAL3 environments handle the most sensitive resources and require shorter inactivity timeouts to minimize the window for unauthorized access to unattended sessions.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Achieve NIST AAL3 with Microsoft Entra ID - Reauthentication",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-3#reauthentication"
+        },
+        {
+          "title": "NIST SP 800-63B-4 Section 4.3",
+          "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL2.SIGNIN_FREQ",
+      "title": "AAL2 Conditional Access Sign-In Frequency",
+      "description": "Create a Conditional Access policy with sign-in frequency set to 12 hours for all users accessing AAL2-protected resources. This enforces the NIST reauthentication requirement regardless of user activity.",
+      "profiles": ["aal2"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "sessionControls": {
+            "signInFrequency": {
+              "value": 12,
+              "type": "hours",
+              "isEnabled": true
+            }
+          }
+        }
+      },
+      "rationale": "Microsoft recommends using Conditional Access sign-in frequency as the primary mechanism to enforce the NIST 12-hour reauthentication requirement.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Configure authentication session management with Conditional Access",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-session-lifetime"
+        },
+        {
+          "title": "Achieve NIST AAL2 with Microsoft Entra ID",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-2"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL3.DEVICE",
+      "title": "AAL3 Hardware Cryptographic Module Requirement",
+      "description": "Ensure devices used for AAL3 authentication contain hardware cryptographic modules meeting FIPS 140 Level 2 Overall and Level 3 Physical Security. This applies to TPMs for Windows Hello for Business, FIDO2 security keys, and smart cards. Enforce via Conditional Access requiring compliant devices.",
+      "profiles": ["aal3"],
+      "category": "device_registration_policy",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "device_compliance_policy",
+        "expected": {
+          "requireCompliantDevice": true,
+          "tpmRequirement": "FIPS 140 Level 2 Overall, Level 3 Physical Security",
+          "note": "Verify TPM FIPS certification via NIST CMVP: https://csrc.nist.gov/Projects/cryptographic-module-validation-program/validated-modules/Search"
+        }
+      },
+      "rationale": "AAL3 requires cryptographic keys to be stored in hardware modules that resist physical tampering. FIPS 140 Level 2+ with Level 3 physical security ensures the authenticator cannot be cloned or extracted.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Achieve NIST AAL3 with Microsoft Entra ID - FIPS 140 Validation",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-3#fips-140-validation"
+        },
+        {
+          "title": "NIST Cryptographic Module Validation Program",
+          "url": "https://csrc.nist.gov/Projects/cryptographic-module-validation-program/validated-modules/Search"
+        }
+      ]
+    },
+    {
+      "id": "NIST.AAL2.PASSWORD",
+      "title": "AAL2 Password Policy Alignment",
+      "description": "NIST SP 800-63B recommends against mandatory periodic password changes. Passwords should not expire unless there is evidence of compromise. This aligns with Microsoft's recommendation and CISA SCuBA MS.AAD.6.1v1.",
+      "profiles": ["aal2", "aal3"],
+      "category": "directory_settings",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "password_policy",
+        "expected": {
+          "passwordExpiration": "never",
+          "minimumLength": 8,
+          "note": "NIST recommends minimum 8 characters, no complexity rules, no periodic expiration. Screen against commonly used and compromised passwords."
+        }
+      },
+      "rationale": "Forced password rotation leads to weaker passwords and predictable modification patterns. NIST recommends passwords only be changed when there is evidence of compromise.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "NIST SP 800-63B-4 Section 3.1.1 - Memorized Secrets",
+          "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final"
+        },
+        {
+          "title": "Microsoft password policy recommendations",
+          "url": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-password-ban-bad"
+        }
+      ]
+    },
+    {
+      "id": "NIST.VERIFIER.FIPS",
+      "title": "Verifier FIPS 140 Compliance",
+      "description": "Microsoft Entra ID uses the Windows FIPS 140 Level 1 overall validated cryptographic module for authentication operations, satisfying the verifier FIPS requirements at all AAL levels. No additional configuration is required — this is inherent to the Microsoft Entra ID service.",
+      "profiles": ["aal1", "aal2", "aal3"],
+      "category": "identity_providers",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "informational",
+        "expected": {
+          "verifierFIPSLevel": "FIPS 140 Level 1 Overall",
+          "note": "Inherent to Microsoft Entra ID — no configuration required. Government agencies should verify current certification status."
+        }
+      },
+      "rationale": "NIST requires the verifier (identity provider) to use FIPS-validated cryptographic modules. Microsoft Entra ID meets this requirement through its Windows cryptographic module certification.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "Achieve NIST AAL2 with Microsoft Entra ID - FIPS 140 Validation",
+          "url": "https://learn.microsoft.com/en-us/entra/standards/nist-authenticator-assurance-level-2#fips-140-validation"
+        },
+        {
+          "title": "Azure NIST SP 800-63 Compliance",
+          "url": "https://learn.microsoft.com/en-us/azure/compliance/offerings/offering-nist-800-63"
+        }
+      ]
+    }
+  ]
+}

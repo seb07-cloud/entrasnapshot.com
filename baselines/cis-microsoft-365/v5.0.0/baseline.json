@@ -1,0 +1,1287 @@
+{
+  "$schema": "../../schema/baseline.schema.json",
+  "framework": {
+    "name": "CIS Microsoft 365 Foundations Benchmark",
+    "version": "5.0.0",
+    "release_date": "2025-04-30",
+    "url": "https://www.cisecurity.org/benchmark/microsoft_365",
+    "license": "CC BY-NC-SA 4.0 (free for non-commercial use)",
+    "issuing_organization": "Center for Internet Security (CIS)"
+  },
+  "profiles": [
+    {
+      "id": "level1",
+      "name": "Level 1",
+      "description": "Baseline security settings that every organization should implement with minimal impact on functionality. Practical and minimally disruptive."
+    },
+    {
+      "id": "level2",
+      "name": "Level 2",
+      "description": "More stringent settings for environments handling sensitive data or subject to strict compliance requirements. May reduce convenience or require additional resources."
+    }
+  ],
+  "category_coverage": {
+    "conditional_access_policies": {
+      "status": "covered",
+      "control_count": 12,
+      "note": "Extensive coverage: MFA enforcement, legacy auth blocking, risk-based policies, managed devices, sign-in frequency, device code flow blocking"
+    },
+    "named_locations": {
+      "status": "indirect",
+      "note": "Named Locations are referenced by Conditional Access policies (5.2.2.x) but no dedicated controls define specific named location configurations"
+    },
+    "authentication_methods": {
+      "status": "covered",
+      "control_count": 6,
+      "note": "Microsoft Authenticator protection, banned passwords, password protection, MFA capability, weak methods, system-preferred MFA"
+    },
+    "authorization_and_consent": {
+      "status": "covered",
+      "control_count": 3,
+      "note": "Third-party apps, user consent restrictions, admin consent workflow"
+    },
+    "token_lifetime_policies": {
+      "status": "covered",
+      "control_count": 1,
+      "note": "Idle session timeout (1.3.2) and sign-in frequency for admins (5.2.2.4)"
+    },
+    "token_issuance_policies": {
+      "status": "not_applicable",
+      "rationale": "CIS Benchmark does not define specific token issuance policy requirements"
+    },
+    "role_definitions": {
+      "status": "indirect",
+      "note": "Highly privileged roles are referenced in 5.3.x controls but the benchmark does not define custom role configurations"
+    },
+    "role_assignments": {
+      "status": "covered",
+      "control_count": 2,
+      "note": "Global admin count limits (1.1.3) and PIM-based role management (5.3.1)"
+    },
+    "directory_settings": {
+      "status": "covered",
+      "control_count": 5,
+      "note": "Per-user MFA disabled, admin center restricted, remain signed in hidden, LinkedIn connections, password expiration"
+    },
+    "organization_branding": {
+      "status": "not_applicable",
+      "rationale": "CIS Benchmark does not define organization branding requirements"
+    },
+    "device_registration_policy": {
+      "status": "covered",
+      "control_count": 4,
+      "note": "Managed device for auth, managed device for MFA registration, device compliance marking, personal device enrollment blocking"
+    },
+    "cross_tenant_access": {
+      "status": "covered",
+      "control_count": 3,
+      "note": "Collaboration domain restrictions, guest user access limits, guest invitation restrictions"
+    },
+    "identity_providers": {
+      "status": "covered",
+      "control_count": 1,
+      "note": "Password hash sync for hybrid deployments (5.1.8.1)"
+    },
+    "domain_configuration": {
+      "status": "not_applicable",
+      "rationale": "CIS Benchmark does not define domain configuration requirements for Entra ID"
+    },
+    "claims_mapping_policies": {
+      "status": "not_applicable",
+      "rationale": "CIS Benchmark does not define claims mapping requirements"
+    },
+    "home_realm_discovery": {
+      "status": "not_applicable",
+      "rationale": "CIS Benchmark does not define home realm discovery requirements"
+    },
+    "auth_strength_policies": {
+      "status": "covered",
+      "control_count": 2,
+      "note": "Phishing-resistant MFA strength for admins (5.2.2.5) and weak method disabling (5.2.3.5)"
+    },
+    "activity_timeout_policies": {
+      "status": "covered",
+      "control_count": 1,
+      "note": "Idle session timeout set to 3 hours or less (1.3.2)"
+    }
+  },
+  "controls": [
+    {
+      "id": "1.1.1",
+      "title": "Ensure Administrative accounts are cloud-only",
+      "description": "Administrative accounts should be cloud-only and not synced from on-premises Active Directory to prevent on-premises compromise from escalating to cloud administration.",
+      "profiles": ["level1"],
+      "category": "role_assignments",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "user_account",
+        "expected": {
+          "adminAccounts": {
+            "onPremisesSyncEnabled": false
+          }
+        }
+      },
+      "rationale": "If on-premises Active Directory is compromised, synced administrative accounts would also be compromised, allowing attackers to gain cloud administration privileges.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 1.1.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        },
+        {
+          "title": "Maester Test: Test-MtCisCloudAdmin",
+          "url": "https://maester.dev/docs/tests/cis/"
+        }
+      ]
+    },
+    {
+      "id": "1.1.2",
+      "title": "Ensure two emergency access accounts have been defined",
+      "description": "Maintain at least two emergency access (break-glass) accounts that are cloud-only, not tied to any individual, and excluded from all Conditional Access policies. These accounts should use phishing-resistant authentication (FIDO2 or certificate-based).",
+      "profiles": ["level1"],
+      "category": "emergency_access",
+      "category_mapped": false,
+      "future_category": "Emergency Access Accounts",
+      "automated": false,
+      "recommendation": {
+        "type": "emergency_access_accounts",
+        "expected": {
+          "minimumCount": 2,
+          "cloudOnly": true,
+          "excludedFromConditionalAccess": true,
+          "authenticationMethod": "fido2_or_certificate"
+        }
+      },
+      "rationale": "Emergency access accounts ensure administrators can access the tenant during MFA outages, Conditional Access misconfigurations, or identity provider failures.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 1.1.2",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "1.1.3",
+      "title": "Ensure that between two and four global admins are designated",
+      "description": "Maintain between 2 and 4 Global Administrator accounts. Fewer creates a single point of failure; more expands the attack surface unnecessarily.",
+      "profiles": ["level1"],
+      "category": "role_assignments",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "role_assignment_count",
+        "expected": {
+          "role": "Global Administrator",
+          "minimumAssignments": 2,
+          "maximumAssignments": 4
+        }
+      },
+      "rationale": "A limited number of Global Administrators reduces the attack surface while ensuring organizational resilience. Use PIM for just-in-time elevation.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 1.1.3",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        },
+        {
+          "title": "Maester Test: Test-MtCisGlobalAdminCount",
+          "url": "https://maester.dev/docs/tests/cis/"
+        }
+      ]
+    },
+    {
+      "id": "1.3.1",
+      "title": "Ensure the 'Password expiration policy' is set to 'Set passwords to never expire'",
+      "description": "Set the organizational password expiration policy so passwords never expire, consistent with NIST SP 800-63B guidance.",
+      "profiles": ["level1"],
+      "category": "directory_settings",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "password_policy",
+        "expected": {
+          "passwordExpiration": "never"
+        }
+      },
+      "rationale": "NIST recommends against periodic password changes as they lead to weaker passwords and predictable modification patterns. Combined with MFA, non-expiring passwords provide better security.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 1.3.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        },
+        {
+          "title": "Maester Test: Test-MtCisPasswordExpiry",
+          "url": "https://maester.dev/docs/tests/cis/"
+        }
+      ]
+    },
+    {
+      "id": "1.3.2",
+      "title": "Ensure 'Idle session timeout' is set to '3 hours (or less)' for unmanaged devices",
+      "description": "Configure idle session timeout to 3 hours or less for unmanaged devices to protect unattended sessions from unauthorized access.",
+      "profiles": ["level1"],
+      "category": "activity_timeout_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "activity_timeout_policy",
+        "expected": {
+          "inactivityTimeout": {
+            "value": 180,
+            "unit": "minutes",
+            "maximum": 180
+          },
+          "appliesToUnmanagedDevices": true
+        }
+      },
+      "rationale": "Idle session timeouts on unmanaged devices prevent unauthorized access when users leave sessions unattended in environments outside organizational control.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 1.3.2",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "4.1",
+      "title": "Ensure devices without a compliance policy are marked 'not compliant'",
+      "description": "Configure Intune so that devices without an assigned compliance policy are automatically marked as not compliant, restricting their access to corporate resources.",
+      "profiles": ["level2"],
+      "category": "device_registration_policy",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "device_compliance_settings",
+        "expected": {
+          "markDevicesWithNoCompliancePolicyAs": "notCompliant"
+        }
+      },
+      "rationale": "Without this setting, devices with no compliance policy would default to compliant status, bypassing device-based Conditional Access controls.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 4.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "4.2",
+      "title": "Ensure device enrollment for personally owned devices is blocked by default",
+      "description": "Block enrollment of personally owned devices by default to prevent unmanaged personal devices from accessing corporate resources.",
+      "profiles": ["level2"],
+      "category": "device_registration_policy",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "device_enrollment_restriction",
+        "expected": {
+          "personallyOwnedDevices": "blocked"
+        }
+      },
+      "rationale": "Allowing personal device enrollment increases the risk of data leakage and reduces organizational control over endpoints accessing corporate resources.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 4.2",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.2.1",
+      "title": "Ensure 'Per-user MFA' is disabled",
+      "description": "Disable per-user MFA in favor of Conditional Access-based MFA for more granular control and better management capabilities.",
+      "profiles": ["level1"],
+      "category": "directory_settings",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "user_settings",
+        "expected": {
+          "perUserMfa": "disabled",
+          "note": "Use Conditional Access policies for MFA enforcement instead of per-user MFA"
+        }
+      },
+      "rationale": "Per-user MFA provides a binary on/off experience without the granular controls available through Conditional Access, such as location-based, risk-based, and application-specific policies.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.2.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.2.2",
+      "title": "Ensure third party integrated applications are not allowed",
+      "description": "Restrict users from granting consent to third-party integrated applications to prevent unauthorized data access.",
+      "profiles": ["level1"],
+      "category": "authorization_and_consent",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "user_settings",
+        "expected": {
+          "usersCanRegisterApplications": false
+        }
+      },
+      "rationale": "Third-party application integrations can introduce security risks through excessive permission grants and data exposure to untrusted parties.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.2.2",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.2.3",
+      "title": "Ensure 'Restrict non-admin users from creating tenants' is set to 'Yes'",
+      "description": "Prevent non-administrative users from creating new Microsoft Entra tenants.",
+      "profiles": ["level1"],
+      "category": "directory_settings",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "authorization_policy",
+        "expected": {
+          "defaultUserRolePermissions": {
+            "allowedToCreateTenants": false
+          }
+        }
+      },
+      "rationale": "Unrestricted tenant creation can lead to shadow IT, unmanaged environments, and potential data exfiltration outside organizational oversight.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.2.3",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.2.4",
+      "title": "Ensure access to the Microsoft Entra admin center is restricted",
+      "description": "Restrict access to the Microsoft Entra admin center to administrative users only via Conditional Access policy.",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "applications": {
+              "includeApplications": ["Microsoft Admin Portals"]
+            }
+          },
+          "note": "Restrict access to admin portals to users with administrative roles"
+        }
+      },
+      "rationale": "Restricting admin center access reduces the risk of reconnaissance and configuration changes by non-administrative users or compromised accounts.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.2.4",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.2.5",
+      "title": "Ensure the option to remain signed in is hidden",
+      "description": "Hide the 'Stay signed in?' prompt that appears after successful authentication to prevent persistent sessions on shared or untrusted devices.",
+      "profiles": ["level2"],
+      "category": "directory_settings",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "company_branding",
+        "expected": {
+          "hideAccountResetCredentials": true,
+          "isHeaderShown": false
+        }
+      },
+      "rationale": "The 'Stay signed in' option creates persistent browser sessions that can be exploited on shared or public computers.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.2.5",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.2.6",
+      "title": "Ensure 'LinkedIn account connections' is disabled",
+      "description": "Disable LinkedIn account connections to prevent linking organizational Microsoft accounts with personal LinkedIn profiles.",
+      "profiles": ["level2"],
+      "category": "directory_settings",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "directory_setting",
+        "expected": {
+          "linkedInAccountConnections": "disabled"
+        }
+      },
+      "rationale": "LinkedIn integration can expose organizational user data and create additional attack surface through social engineering and data correlation.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.2.6",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.3.1",
+      "title": "Ensure a dynamic group for guest users is created",
+      "description": "Create a dynamic security group that automatically includes all guest users (userType eq 'Guest') for targeted policy application.",
+      "profiles": ["level1"],
+      "category": "group_management",
+      "category_mapped": false,
+      "future_category": "Group Management",
+      "automated": false,
+      "recommendation": {
+        "type": "dynamic_group",
+        "expected": {
+          "membershipRule": "(user.userType -eq \"Guest\")",
+          "membershipRuleProcessingState": "On",
+          "groupTypes": ["DynamicMembership"]
+        }
+      },
+      "rationale": "A dynamic group for guest users enables consistent policy enforcement across all external users without manual group management.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.3.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.5.1",
+      "title": "Ensure user consent to apps accessing company data on their behalf is not allowed",
+      "description": "Set 'User consent for applications' to 'Do not allow user consent' in Enterprise applications consent settings.",
+      "profiles": ["level1"],
+      "category": "authorization_and_consent",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "consent_policy",
+        "expected": {
+          "userConsentPolicy": "doNotAllow"
+        }
+      },
+      "rationale": "User consent to applications is a primary vector for illicit consent grant attacks, where malicious apps trick users into granting excessive permissions.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.5.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.5.2",
+      "title": "Ensure the admin consent workflow is enabled",
+      "description": "Enable the admin consent workflow so users can request admin consent for applications they cannot consent to themselves.",
+      "profiles": ["level1"],
+      "category": "authorization_and_consent",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "admin_consent_workflow",
+        "expected": {
+          "isEnabled": true
+        }
+      },
+      "rationale": "An admin consent workflow provides a controlled mechanism for users to request app access while maintaining administrator oversight of permission grants.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.5.2",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.6.1",
+      "title": "Ensure that collaboration invitations are sent to allowed domains only",
+      "description": "Configure collaboration restrictions to allow invitations only to specified authorized domains.",
+      "profiles": ["level1"],
+      "category": "cross_tenant_access",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "external_collaboration_settings",
+        "expected": {
+          "collaborationRestriction": "allowSpecificDomains"
+        }
+      },
+      "rationale": "Restricting collaboration invitations to authorized domains prevents uncontrolled external access and reduces supply chain risk.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.6.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.6.2",
+      "title": "Ensure that guest user access is restricted",
+      "description": "Set guest user access permissions to restrict guests from enumerating directory objects including users, groups, and group memberships.",
+      "profiles": ["level1"],
+      "category": "cross_tenant_access",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "external_collaboration_settings",
+        "expected": {
+          "guestUserRoleId": "2af84b1e-32c8-42b7-82bc-daa82404023b"
+        }
+      },
+      "rationale": "Restricting guest directory access prevents external users from enumerating organizational resources that could be used for reconnaissance or social engineering.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.6.2",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.6.3",
+      "title": "Ensure guest user invitations are limited to the Guest Inviter role",
+      "description": "Set guest invite settings to 'Only users assigned to specific admin roles can invite guest users' to prevent uncontrolled external collaboration.",
+      "profiles": ["level2"],
+      "category": "cross_tenant_access",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "external_collaboration_settings",
+        "expected": {
+          "allowInvitesFrom": "adminsAndGuestInviters"
+        }
+      },
+      "rationale": "Limiting guest invitations to designated roles ensures external access goes through a controlled approval process.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.6.3",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.1.8.1",
+      "title": "Ensure password hash sync is enabled for hybrid deployments",
+      "description": "Enable password hash synchronization for hybrid Azure AD deployments to enable leaked credential detection and as a backup authentication method.",
+      "profiles": ["level1"],
+      "category": "identity_providers",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "hybrid_identity",
+        "expected": {
+          "passwordHashSync": "enabled"
+        }
+      },
+      "rationale": "Password hash sync enables Microsoft Entra ID Protection to detect leaked credentials and provides authentication resilience if federation services become unavailable.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.1.8.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.1",
+      "title": "Ensure multifactor authentication is enabled for all users in administrative roles",
+      "description": "Create a Conditional Access policy requiring MFA for all users with administrative roles.",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "users": { "includeRoles": ["all_admin_roles"] }
+          },
+          "grantControls": {
+            "builtInControls": ["mfa"]
+          }
+        }
+      },
+      "rationale": "Administrative accounts are high-value targets. Requiring MFA for all admin roles significantly reduces the risk of account compromise.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.2",
+      "title": "Ensure multifactor authentication is enabled for all users",
+      "description": "Create a Conditional Access policy requiring MFA for all users accessing all cloud applications.",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "users": { "includeUsers": ["all"] },
+            "applications": { "includeApplications": ["all"] }
+          },
+          "grantControls": {
+            "builtInControls": ["mfa"]
+          }
+        }
+      },
+      "rationale": "MFA dramatically reduces the risk of account compromise from credential theft, phishing, and password spray attacks for all users.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.2",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.3",
+      "title": "Ensure that Conditional Access policies block legacy authentication",
+      "description": "Create a Conditional Access policy that blocks legacy authentication clients (Exchange ActiveSync and Other clients).",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "clientAppTypes": ["exchangeActiveSync", "other"]
+          },
+          "grantControls": {
+            "builtInControls": ["block"]
+          }
+        }
+      },
+      "rationale": "Legacy protocols (POP, IMAP, SMTP AUTH) do not support MFA and are the primary vector for password spray attacks.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.3",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.4",
+      "title": "Ensure Sign-in frequency is enabled and browser sessions are not persistent for administrative users",
+      "description": "Create a Conditional Access policy for administrative users with sign-in frequency enabled and persistent browser sessions disabled.",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "users": { "includeRoles": ["all_admin_roles"] }
+          },
+          "sessionControls": {
+            "signInFrequency": { "isEnabled": true },
+            "persistentBrowser": { "mode": "never", "isEnabled": true }
+          }
+        }
+      },
+      "rationale": "Sign-in frequency controls and non-persistent browser sessions limit the duration admin sessions remain active, reducing the window for session hijacking.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.4",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.5",
+      "title": "Ensure 'Phishing-resistant MFA strength' is required for Administrators",
+      "description": "Create a Conditional Access policy requiring Phishing-resistant MFA authentication strength for all administrative roles.",
+      "profiles": ["level1"],
+      "category": "auth_strength_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "users": { "includeRoles": ["all_admin_roles"] }
+          },
+          "grantControls": {
+            "authenticationStrength": "phishingResistantMfa"
+          }
+        }
+      },
+      "rationale": "Phishing-resistant MFA (FIDO2, WHfB, certificate-based) eliminates credential phishing as an attack vector for the most privileged accounts.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.5",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.6",
+      "title": "Ensure Identity Protection user risk policies are enabled",
+      "description": "Enable Identity Protection user risk policies to detect and respond to compromised user accounts.",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "userRiskLevels": ["high", "medium"]
+          },
+          "grantControls": {
+            "builtInControls": ["mfa", "passwordChange"]
+          }
+        }
+      },
+      "rationale": "Identity Protection detects compromised credentials through machine learning analysis of sign-in patterns, dark web monitoring, and other risk signals.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.6",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.7",
+      "title": "Ensure Identity Protection sign-in risk policies are enabled",
+      "description": "Enable Identity Protection sign-in risk policies to detect and block suspicious sign-in attempts in real-time.",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "signInRiskLevels": ["high", "medium"]
+          },
+          "grantControls": {
+            "builtInControls": ["mfa"]
+          }
+        }
+      },
+      "rationale": "Sign-in risk detection identifies suspicious authentication attempts such as anonymous IP, impossible travel, and atypical sign-in properties.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.7",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.8",
+      "title": "Ensure 'Sign-in risk' is blocked for medium and high-risk sign-ins",
+      "description": "Create a Conditional Access policy that blocks sign-ins detected as medium or high risk rather than just requiring additional authentication.",
+      "profiles": ["level2"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "signInRiskLevels": ["high", "medium"]
+          },
+          "grantControls": {
+            "builtInControls": ["block"]
+          }
+        }
+      },
+      "rationale": "Blocking medium and high-risk sign-ins provides stronger protection than requiring MFA, as it completely prevents access from suspicious sessions.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.8",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.9",
+      "title": "Ensure a managed device is required for authentication",
+      "description": "Create a Conditional Access policy requiring device compliance or Microsoft Entra hybrid join for authentication.",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "grantControls": {
+            "builtInControls": ["compliantDevice", "domainJoinedDevice"],
+            "operator": "OR"
+          }
+        }
+      },
+      "rationale": "Requiring managed devices ensures only endpoints under organizational control can access resources, reducing data exfiltration risk from unmanaged endpoints.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.9",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.10",
+      "title": "Ensure a managed device is required for MFA registration",
+      "description": "Create a Conditional Access policy targeting 'Register security information' user action, requiring device compliance or hybrid join.",
+      "profiles": ["level1"],
+      "category": "device_registration_policy",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "userActions": ["registerSecurityInformation"]
+          },
+          "grantControls": {
+            "builtInControls": ["compliantDevice", "domainJoinedDevice"],
+            "operator": "OR"
+          }
+        }
+      },
+      "rationale": "Requiring managed devices for MFA registration prevents attackers with stolen credentials from registering their own MFA methods on untrusted devices.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.10",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.11",
+      "title": "Ensure sign-in frequency for Intune Enrollment is set to 'Every time'",
+      "description": "Create a Conditional Access policy requiring reauthentication every time for Intune enrollment attempts.",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "applications": { "includeApplications": ["Microsoft Intune Enrollment"] }
+          },
+          "sessionControls": {
+            "signInFrequency": { "value": 0, "type": "everyTime", "isEnabled": true }
+          }
+        }
+      },
+      "rationale": "Requiring reauthentication for every Intune enrollment attempt prevents unauthorized device enrollment using cached credentials.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.11",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.2.12",
+      "title": "Ensure the device code sign-in flow is blocked",
+      "description": "Create a Conditional Access policy blocking the device code authentication flow to prevent device code phishing attacks.",
+      "profiles": ["level1"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "authenticationFlows": {
+              "transferMethods": ["deviceCodeFlow"]
+            }
+          },
+          "grantControls": {
+            "builtInControls": ["block"]
+          }
+        }
+      },
+      "rationale": "Device code flow phishing tricks users into entering a code on the legitimate Microsoft login page, granting attackers tokens without triggering MFA challenges.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.2.12",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.3.1",
+      "title": "Ensure Microsoft Authenticator is configured to protect against MFA fatigue",
+      "description": "Configure Microsoft Authenticator to display application name and geographic location in push notifications, and enable number matching to prevent MFA fatigue attacks.",
+      "profiles": ["level1"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "authentication_methods_policy",
+        "expected": {
+          "microsoftAuthenticator": {
+            "featureSettings": {
+              "displayAppInformationRequiredState": "enabled",
+              "displayLocationInformationRequiredState": "enabled",
+              "numberMatchingRequiredState": "enabled"
+            }
+          }
+        }
+      },
+      "rationale": "MFA fatigue attacks flood users with push notifications until they approve one. Number matching, app name, and location context help users identify and reject fraudulent requests.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.3.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.3.2",
+      "title": "Ensure custom banned passwords lists are used",
+      "description": "Configure custom banned password lists to prevent users from using organization-specific terms, product names, and other easily guessable passwords.",
+      "profiles": ["level1"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "password_protection",
+        "expected": {
+          "customBannedPasswordList": "enabled",
+          "enforceCustomBannedPasswords": true
+        }
+      },
+      "rationale": "Custom banned password lists prevent users from choosing passwords containing organization-specific terms that attackers could easily guess through OSINT.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.3.2",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.3.3",
+      "title": "Ensure password protection is enabled for on-premises Active Directory",
+      "description": "Enable Microsoft Entra Password Protection for on-premises Active Directory to enforce banned password lists during on-premises password changes.",
+      "profiles": ["level1"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "password_protection",
+        "expected": {
+          "enabledOnPremises": true,
+          "mode": "enforced"
+        }
+      },
+      "rationale": "Without on-premises password protection, passwords changed in Active Directory bypass cloud-based banned password checks, allowing weak passwords to sync to the cloud.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.3.3",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.3.4",
+      "title": "Ensure all member users are MFA capable",
+      "description": "Ensure all member users have registered at least one MFA method so they are capable of completing MFA challenges.",
+      "profiles": ["level1"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "user_registration_status",
+        "expected": {
+          "mfaRegistered": "all_member_users"
+        }
+      },
+      "rationale": "Users who have not registered MFA methods will be unable to access resources when MFA is enforced, creating productivity disruption and potential lockouts.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.3.4",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.3.5",
+      "title": "Ensure weak authentication methods are disabled",
+      "description": "Disable SMS, Voice Call, and Email OTP authentication methods that are vulnerable to interception and social engineering attacks.",
+      "profiles": ["level1"],
+      "category": "auth_strength_policies",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "authentication_methods_policy",
+        "expected": {
+          "sms": { "state": "disabled" },
+          "voice": { "state": "disabled" },
+          "email": { "state": "disabled" }
+        }
+      },
+      "rationale": "SMS is vulnerable to SIM swapping and SS7 attacks. Voice calls can be intercepted or socially engineered. Email OTP is vulnerable to email compromise. All should be replaced with phishing-resistant alternatives.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.3.5",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.3.6",
+      "title": "Ensure system-preferred multifactor authentication is enabled",
+      "description": "Enable system-preferred MFA to prompt users with the most secure MFA method they have registered rather than their self-selected default.",
+      "profiles": ["level1"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "authentication_methods_policy",
+        "expected": {
+          "systemCredentialPreferences": {
+            "state": "enabled"
+          }
+        }
+      },
+      "rationale": "System-preferred MFA ensures users are prompted with the strongest available method (e.g., FIDO2 over SMS) without relying on users to make optimal security choices.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.3.6",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.2.4.1",
+      "title": "Ensure 'Self service password reset enabled' is set to 'All'",
+      "description": "Enable self-service password reset (SSPR) for all users to reduce helpdesk dependency and improve password reset security.",
+      "profiles": ["level1"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "sspr_settings",
+        "expected": {
+          "selfServicePasswordResetEnabled": "all"
+        }
+      },
+      "rationale": "SSPR reduces helpdesk calls, enables faster password recovery, and provides a more secure reset process than phone-based helpdesk verification.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.2.4.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.3.1",
+      "title": "Ensure 'Privileged Identity Management' is used to manage roles",
+      "description": "Use Privileged Identity Management (PIM) for just-in-time role activation rather than permanent active role assignments.",
+      "profiles": ["level2"],
+      "category": "privileged_identity_management",
+      "category_mapped": false,
+      "future_category": "Privileged Identity Management",
+      "automated": false,
+      "recommendation": {
+        "type": "pim_settings",
+        "expected": {
+          "pimEnabled": true,
+          "permanentActiveAssignments": "minimized"
+        }
+      },
+      "rationale": "PIM provides just-in-time privileged access, reducing the standing attack surface and enabling auditable, time-bounded role activation.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.3.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.3.2",
+      "title": "Ensure 'Access reviews' for Guest Users are configured",
+      "description": "Configure periodic access reviews for guest users to ensure external access is still justified and remove stale guest accounts.",
+      "profiles": ["level1"],
+      "category": "access_reviews",
+      "category_mapped": false,
+      "future_category": "Access Reviews",
+      "automated": false,
+      "recommendation": {
+        "type": "access_review",
+        "expected": {
+          "scope": "guestUsers",
+          "frequency": "quarterly_or_more_frequent",
+          "autoApplyResults": true
+        }
+      },
+      "rationale": "Guest accounts that are no longer needed represent unnecessary access that could be exploited. Regular access reviews ensure the principle of least privilege is maintained.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.3.2",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.3.3",
+      "title": "Ensure 'Access reviews' for privileged roles are configured",
+      "description": "Configure periodic access reviews for highly privileged roles to verify continued need for elevated access.",
+      "profiles": ["level1"],
+      "category": "access_reviews",
+      "category_mapped": false,
+      "future_category": "Access Reviews",
+      "automated": false,
+      "recommendation": {
+        "type": "access_review",
+        "expected": {
+          "scope": "privilegedRoles",
+          "frequency": "quarterly_or_more_frequent",
+          "autoApplyResults": true
+        }
+      },
+      "rationale": "Privileged role holders should be reviewed regularly to ensure access is still required. Role accumulation over time violates least-privilege principles.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.3.3",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.3.4",
+      "title": "Ensure approval is required for Global Administrator role activation",
+      "description": "Configure PIM to require approval before the Global Administrator role can be activated.",
+      "profiles": ["level1"],
+      "category": "privileged_identity_management",
+      "category_mapped": false,
+      "future_category": "Privileged Identity Management",
+      "automated": false,
+      "recommendation": {
+        "type": "pim_activation_settings",
+        "expected": {
+          "role": "Global Administrator",
+          "requireApproval": true
+        }
+      },
+      "rationale": "Requiring approval for Global Administrator activation adds a critical human verification step for the most powerful role in the tenant.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.3.4",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "5.3.5",
+      "title": "Ensure approval is required for Privileged Role Administrator role activation",
+      "description": "Configure PIM to require approval before the Privileged Role Administrator role can be activated.",
+      "profiles": ["level1"],
+      "category": "privileged_identity_management",
+      "category_mapped": false,
+      "future_category": "Privileged Identity Management",
+      "automated": false,
+      "recommendation": {
+        "type": "pim_activation_settings",
+        "expected": {
+          "role": "Privileged Role Administrator",
+          "requireApproval": true
+        }
+      },
+      "rationale": "The Privileged Role Administrator can modify PIM settings and role assignments. Without activation approval, a compromised eligible account could escalate privileges silently.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 5.3.5",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        }
+      ]
+    },
+    {
+      "id": "3.1.1",
+      "title": "Ensure Microsoft 365 audit log search is enabled",
+      "description": "Enable the unified audit log to capture user and admin activity across Microsoft 365 services.",
+      "profiles": ["level1"],
+      "category": "audit_and_logging",
+      "category_mapped": false,
+      "future_category": "Audit & Logging",
+      "automated": true,
+      "recommendation": {
+        "type": "audit_settings",
+        "expected": {
+          "unifiedAuditLogEnabled": true
+        }
+      },
+      "rationale": "The unified audit log is essential for security investigations, compliance reporting, and threat detection across the Microsoft 365 environment.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CIS Microsoft 365 Foundations Benchmark v5.0.0, Section 3.1.1",
+          "url": "https://www.cisecurity.org/benchmark/microsoft_365"
+        },
+        {
+          "title": "Maester Test: Test-MtCisAuditLogSearch",
+          "url": "https://maester.dev/docs/tests/cis/"
+        }
+      ]
+    }
+  ]
+}

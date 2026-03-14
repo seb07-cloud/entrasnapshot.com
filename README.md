@@ -36,6 +36,18 @@ Entra Snapshot is a free web application that helps IT administrators and securi
 | Auth Strength Policies | Yes | Yes | Yes |
 | Activity Timeout Policies | Yes | Yes | Yes |
 
+## Compliance Baselines
+
+Compare your tenant configuration against industry security frameworks:
+
+| Framework | Controls | Profiles |
+|-----------|----------|----------|
+| [CIS Microsoft 365 Benchmark v5.0.0](baselines/cis-microsoft-365/v5.0.0/baseline.json) | 40 | Level 1, Level 2 |
+| [NIST SP 800-63-4](baselines/nist-sp-800-63/rev4/baseline.json) | 16 | AAL1, AAL2, AAL3 |
+| [CISA SCuBA (BOD 25-01)](baselines/cisa-scuba/v1/baseline.json) | 30 | BOD 25-01, Recommended |
+
+Baselines are machine-readable JSON definitions mapping framework controls to Entra Snapshot's 18 configuration categories. See the [baselines directory](baselines/) for details and [contribution guidelines](baselines/CONTRIBUTING.md).
+
 ## Getting Started
 
 Visit [entrasnapshot.com](https://entrasnapshot.com) and sign in with your Microsoft Entra account. The guided setup wizard will walk you through granting the necessary permissions.

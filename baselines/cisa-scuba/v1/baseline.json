@@ -1,0 +1,915 @@
+{
+  "$schema": "../../schema/baseline.schema.json",
+  "framework": {
+    "name": "CISA Secure Cloud Business Applications (SCuBA) - Microsoft Entra ID",
+    "version": "1.0",
+    "release_date": "2023-12-21",
+    "url": "https://www.cisa.gov/resources-tools/services/m365-entra-id",
+    "license": "Public Domain (U.S. Government Work)",
+    "issuing_organization": "Cybersecurity and Infrastructure Security Agency (CISA)"
+  },
+  "profiles": [
+    {
+      "id": "bod_25_01",
+      "name": "BOD 25-01 Required",
+      "description": "Policies mandated by CISA Binding Operational Directive 25-01 for federal civilian executive branch agencies. These are SHALL-level requirements."
+    },
+    {
+      "id": "recommended",
+      "name": "Recommended",
+      "description": "All policies including SHOULD-level recommendations that are not mandated by BOD 25-01 but represent security best practices."
+    }
+  ],
+  "category_coverage": {
+    "conditional_access_policies": {
+      "status": "covered",
+      "control_count": 10,
+      "note": "Legacy auth blocking, risk-based policies, MFA enforcement, device requirements, and device code flow blocking are all implemented via Conditional Access"
+    },
+    "named_locations": {
+      "status": "not_applicable",
+      "rationale": "CISA SCuBA does not define specific named location requirements; location-based controls are left to agency discretion"
+    },
+    "authentication_methods": {
+      "status": "covered",
+      "control_count": 4,
+      "note": "Covers Authenticator configuration, migration status, weak method disabling, and phishing-resistant MFA"
+    },
+    "authorization_and_consent": {
+      "status": "covered",
+      "control_count": 3,
+      "note": "Application registration, user consent, and admin consent workflow"
+    },
+    "token_lifetime_policies": {
+      "status": "not_applicable",
+      "rationale": "CISA SCuBA does not define specific token lifetime requirements for Entra ID"
+    },
+    "token_issuance_policies": {
+      "status": "not_applicable",
+      "rationale": "CISA SCuBA does not define specific token issuance requirements"
+    },
+    "role_definitions": {
+      "status": "indirect",
+      "note": "Highly privileged roles are referenced in MS.AAD.7.x policies but the baseline does not define custom role configurations"
+    },
+    "role_assignments": {
+      "status": "covered",
+      "control_count": 3,
+      "note": "Global Administrator count limits, least-privilege assignment, and cloud-only account requirements"
+    },
+    "directory_settings": {
+      "status": "covered",
+      "control_count": 1,
+      "note": "Password expiration policy (MS.AAD.6.1v1)"
+    },
+    "organization_branding": {
+      "status": "not_applicable",
+      "rationale": "CISA SCuBA does not define organization branding requirements"
+    },
+    "device_registration_policy": {
+      "status": "covered",
+      "control_count": 2,
+      "note": "Managed device requirements for authentication and MFA registration"
+    },
+    "cross_tenant_access": {
+      "status": "covered",
+      "control_count": 3,
+      "note": "Guest user directory access, invitation restrictions, and domain-scoped invitations"
+    },
+    "identity_providers": {
+      "status": "indirect",
+      "note": "MS.AAD.7.3v1 requires cloud-only accounts for privileged users, implicitly addressing federation concerns"
+    },
+    "domain_configuration": {
+      "status": "not_applicable",
+      "rationale": "CISA SCuBA does not define domain configuration requirements for Entra ID"
+    },
+    "claims_mapping_policies": {
+      "status": "not_applicable",
+      "rationale": "CISA SCuBA does not define claims mapping requirements"
+    },
+    "home_realm_discovery": {
+      "status": "not_applicable",
+      "rationale": "CISA SCuBA does not define home realm discovery requirements"
+    },
+    "auth_strength_policies": {
+      "status": "covered",
+      "control_count": 3,
+      "note": "Phishing-resistant MFA strength requirements for all users, privileged users, and weak method disabling"
+    },
+    "activity_timeout_policies": {
+      "status": "not_applicable",
+      "rationale": "CISA SCuBA does not define activity timeout requirements for Entra ID"
+    }
+  },
+  "controls": [
+    {
+      "id": "MS.AAD.1.1v1",
+      "title": "Legacy authentication SHALL be blocked",
+      "description": "Block legacy authentication protocols via Conditional Access policy targeting Exchange ActiveSync clients and Other clients with Block Access grant control.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "clientAppTypes": ["exchangeActiveSync", "other"]
+          },
+          "grantControls": {
+            "builtInControls": ["block"]
+          }
+        }
+      },
+      "rationale": "Legacy protocols such as POP, IMAP, and SMTP AUTH do not support modern authentication mechanisms like MFA, making them the primary vector for password spray and credential stuffing attacks.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 1: Legacy Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#1-legacy-authentication"
+        },
+        {
+          "title": "CISA M365 Entra ID Baseline",
+          "url": "https://www.cisa.gov/resources-tools/services/m365-entra-id"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.2.1v1",
+      "title": "Users detected as high risk SHALL be blocked",
+      "description": "Create a Conditional Access policy with User risk condition set to High and Block Access grant control to prevent compromised accounts from accessing resources.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "userRiskLevels": ["high"]
+          },
+          "grantControls": {
+            "builtInControls": ["block"]
+          }
+        }
+      },
+      "rationale": "Identity Protection uses machine learning to detect compromised credentials, atypical travel patterns, and other risk signals. Blocking high-risk users prevents lateral movement from compromised accounts.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 2: Risk Based Policies",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#2-risk-based-policies"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.2.2v1",
+      "title": "A notification SHOULD be sent to the administrator when high-risk users are detected",
+      "description": "Configure Microsoft Entra ID Protection to send email notifications to a monitored security mailbox when high-risk user detections occur.",
+      "profiles": ["recommended"],
+      "category": "notifications",
+      "category_mapped": false,
+      "future_category": "Notifications & Alerting",
+      "automated": false,
+      "recommendation": {
+        "type": "identity_protection_notification",
+        "expected": {
+          "highRiskUserNotifications": "enabled",
+          "recipientType": "security_operations_mailbox"
+        }
+      },
+      "rationale": "Timely notification of compromised accounts enables rapid incident response and limits the window of exposure.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 2: Risk Based Policies",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#2-risk-based-policies"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.2.3v1",
+      "title": "Sign-ins detected as high risk SHALL be blocked",
+      "description": "Create a Conditional Access policy with Sign-in risk condition set to High and Block Access grant control.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "signInRiskLevels": ["high"]
+          },
+          "grantControls": {
+            "builtInControls": ["block"]
+          }
+        }
+      },
+      "rationale": "Real-time sign-in risk detection identifies suspicious authentication attempts such as impossible travel, anonymous IP usage, and atypical sign-in properties.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 2: Risk Based Policies",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#2-risk-based-policies"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.3.1v1",
+      "title": "Phishing-resistant MFA SHALL be enforced for all users",
+      "description": "Create a Conditional Access policy requiring Phishing-resistant MFA authentication strength for all users accessing all cloud applications.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "users": { "includeUsers": ["all"] },
+            "applications": { "includeApplications": ["all"] }
+          },
+          "grantControls": {
+            "authenticationStrength": "phishingResistantMfa"
+          }
+        }
+      },
+      "rationale": "Phishing-resistant MFA (FIDO2 security keys, Windows Hello for Business, certificate-based authentication) eliminates the most common attack vector — credential phishing — by binding authentication to a specific origin.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 3: Strong Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#3-strong-authentication-and-secure-registration"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.3.2v1",
+      "title": "If phishing-resistant MFA has not been enforced, an alternative MFA method SHALL be enforced for all users",
+      "description": "If phishing-resistant MFA is not yet implemented, create a Conditional Access policy requiring multifactor authentication for all users as an interim measure.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "users": { "includeUsers": ["all"] },
+            "applications": { "includeApplications": ["all"] }
+          },
+          "grantControls": {
+            "builtInControls": ["mfa"]
+          }
+        }
+      },
+      "rationale": "While phishing-resistant MFA is the ultimate goal, any form of MFA dramatically reduces the risk of account compromise compared to password-only authentication.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 3: Strong Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#3-strong-authentication-and-secure-registration"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.3.3v2",
+      "title": "If Microsoft Authenticator is enabled, it SHALL be configured to show login context information",
+      "description": "Enable 'Show application name in push and passwordless notifications' and 'Show geographic location in push and passwordless notifications' for all users. Disable OTP functionality in Authenticator.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "authentication_methods_policy",
+        "expected": {
+          "microsoftAuthenticator": {
+            "featureSettings": {
+              "displayAppInformationRequiredState": "enabled",
+              "displayLocationInformationRequiredState": "enabled"
+            },
+            "isSoftwareOathEnabled": false
+          }
+        }
+      },
+      "rationale": "Showing application name and location context in MFA prompts helps users identify and reject unauthorized MFA requests, mitigating MFA fatigue attacks.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 3: Strong Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#3-strong-authentication-and-secure-registration"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.3.4v1",
+      "title": "The Authentication Methods Manage Migration feature SHALL be set to Migration Complete",
+      "description": "Set the Authentication Methods Manage Migration setting to Migration Complete status, indicating full transition from legacy per-user MFA and SSPR policies to the unified authentication methods policy.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "authentication_methods_migration",
+        "expected": {
+          "migrationState": "migrationComplete"
+        }
+      },
+      "rationale": "Completing the migration to the unified authentication methods policy provides centralized management and avoids conflicting configurations between legacy and modern policy engines.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 3: Strong Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#3-strong-authentication-and-secure-registration"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.3.5v2",
+      "title": "The authentication methods SMS, Voice Call, and Email One-Time Passcode (OTP) SHALL be disabled",
+      "description": "Disable SMS, Voice Call, and Email OTP authentication methods in the Authentication methods policies.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "authentication_methods",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "authentication_methods_policy",
+        "expected": {
+          "sms": { "state": "disabled" },
+          "voice": { "state": "disabled" },
+          "email": { "state": "disabled" }
+        }
+      },
+      "rationale": "SMS, voice calls, and email OTP are vulnerable to SIM swapping, SS7 attacks, and email compromise respectively. These weak methods should be replaced with phishing-resistant alternatives.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 3: Strong Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#3-strong-authentication-and-secure-registration"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.3.6v1",
+      "title": "Phishing-resistant MFA SHALL be required for highly privileged roles",
+      "description": "Create a Conditional Access policy targeting all highly privileged directory roles requiring Phishing-resistant MFA authentication strength.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "users": {
+              "includeRoles": [
+                "Global Administrator",
+                "Privileged Role Administrator",
+                "User Administrator",
+                "SharePoint Administrator",
+                "Exchange Administrator",
+                "Hybrid Identity Administrator",
+                "Application Administrator",
+                "Cloud Application Administrator"
+              ]
+            }
+          },
+          "grantControls": {
+            "authenticationStrength": "phishingResistantMfa"
+          }
+        }
+      },
+      "rationale": "Highly privileged roles have elevated access that can affect the entire tenant. Requiring phishing-resistant MFA provides the strongest protection against credential theft targeting administrators.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 3: Strong Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#3-strong-authentication-and-secure-registration"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.3.7v1",
+      "title": "Managed devices SHOULD be required for authentication",
+      "description": "Create a Conditional Access policy requiring either device compliance or Microsoft Entra hybrid joined device status with 'Require one of the selected controls' option.",
+      "profiles": ["recommended"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "grantControls": {
+            "builtInControls": ["compliantDevice", "domainJoinedDevice"],
+            "operator": "OR"
+          }
+        }
+      },
+      "rationale": "Requiring managed devices ensures that only endpoints under organizational control and meeting compliance standards can access resources, reducing the risk of data exfiltration from unmanaged devices.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 3: Strong Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#3-strong-authentication-and-secure-registration"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.3.8v1",
+      "title": "Managed Devices SHOULD be required to register MFA",
+      "description": "Create a Conditional Access policy targeting 'Register security information' user action, requiring device compliance or hybrid join with 'Require one of the selected controls'.",
+      "profiles": ["recommended"],
+      "category": "device_registration_policy",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "users": { "includeUsers": ["all"] },
+            "userActions": ["registerSecurityInformation"]
+          },
+          "grantControls": {
+            "builtInControls": ["compliantDevice", "domainJoinedDevice"],
+            "operator": "OR"
+          }
+        }
+      },
+      "rationale": "Requiring a managed device for MFA registration prevents attackers with stolen credentials from registering their own MFA methods on unmanaged devices, closing a critical account takeover vector.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 3: Strong Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#3-strong-authentication-and-secure-registration"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.3.9v1",
+      "title": "Device code authentication SHOULD be blocked",
+      "description": "Create a Conditional Access policy blocking the Device code flow authentication flow with Block Access control.",
+      "profiles": ["recommended"],
+      "category": "conditional_access_policies",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "conditional_access_policy",
+        "expected": {
+          "state": "enabled",
+          "conditions": {
+            "authenticationFlows": {
+              "transferMethods": ["deviceCodeFlow"]
+            }
+          },
+          "grantControls": {
+            "builtInControls": ["block"]
+          }
+        }
+      },
+      "rationale": "The device code authentication flow can be exploited in phishing attacks where attackers trick users into entering a device code on a legitimate Microsoft login page, granting the attacker access tokens.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 3: Strong Authentication",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#3-strong-authentication-and-secure-registration"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.4.1v1",
+      "title": "Security logs SHALL be sent to the agency's security operations center for monitoring",
+      "description": "Configure diagnostic settings to send AuditLogs, SignInLogs, RiskyUsers, UserRiskEvents, NonInteractiveUserSignInLogs, ServicePrincipalSignInLogs, ADFSSignInLogs, RiskyServicePrincipals, ServicePrincipalRiskEvents, EnrichedOffice365AuditLogs, and MicrosoftGraphActivityLogs to a centralized SIEM.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "audit_and_logging",
+      "category_mapped": false,
+      "future_category": "Audit & Logging",
+      "automated": false,
+      "recommendation": {
+        "type": "diagnostic_settings",
+        "expected": {
+          "logs": [
+            "AuditLogs",
+            "SignInLogs",
+            "RiskyUsers",
+            "UserRiskEvents",
+            "NonInteractiveUserSignInLogs",
+            "ServicePrincipalSignInLogs",
+            "ADFSSignInLogs",
+            "RiskyServicePrincipals",
+            "ServicePrincipalRiskEvents",
+            "EnrichedOffice365AuditLogs",
+            "MicrosoftGraphActivityLogs"
+          ],
+          "destination": "centralized_siem"
+        }
+      },
+      "rationale": "Centralized log collection enables security operations teams to detect, investigate, and respond to threats across the identity infrastructure. Without centralized logging, attacks may go undetected.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 4: Centralized Log Collection",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#4-centralized-log-collection"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.5.1v1",
+      "title": "Only administrators SHALL be allowed to register applications",
+      "description": "Set 'Users can register applications' to 'No' in User settings to prevent non-admin users from creating application registrations.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "authorization_and_consent",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "user_settings",
+        "expected": {
+          "usersCanRegisterApplications": false
+        }
+      },
+      "rationale": "Unrestricted application registration allows any user to create applications that could request broad permissions, potentially exposing organizational data to unauthorized third parties.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 5: Application Registration and Consent",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#5-application-registration-and-consent"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.5.2v1",
+      "title": "Only administrators SHALL be allowed to consent to applications",
+      "description": "Set 'User consent for applications' to 'Do not allow user consent' in Consent and permissions settings.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "authorization_and_consent",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "consent_policy",
+        "expected": {
+          "permissionGrantPoliciesAssigned": ["managePermissionGrantsForSelf.microsoft-user-default-legacy"]
+        }
+      },
+      "rationale": "User consent to applications is a common vector for illicit consent grant attacks, where malicious applications trick users into granting excessive permissions to organizational data.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 5: Application Registration and Consent",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#5-application-registration-and-consent"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.5.3v1",
+      "title": "An admin consent workflow SHALL be configured for applications",
+      "description": "Enable the admin consent request workflow with a designated approval group. Set 'Users can request admin consent to apps they are unable to consent to' to 'Yes'.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "authorization_and_consent",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "admin_consent_workflow",
+        "expected": {
+          "isEnabled": true,
+          "notifyReviewers": true
+        }
+      },
+      "rationale": "An admin consent workflow provides a controlled process for users to request application access while ensuring administrators review and approve permission grants.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 5: Application Registration and Consent",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#5-application-registration-and-consent"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.6.1v1",
+      "title": "User passwords SHALL NOT expire",
+      "description": "Set the password expiration policy to 'Set passwords to never expire' for cloud-managed users.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "directory_settings",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "password_policy",
+        "expected": {
+          "passwordExpiration": "never"
+        }
+      },
+      "rationale": "NIST SP 800-63B recommends against periodic password changes as they lead to weaker passwords and predictable patterns. Combined with MFA, non-expiring passwords provide better security than forced rotation.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 6: Passwords",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#6-passwords"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.7.1v1",
+      "title": "A minimum of two users and a maximum of eight users SHALL be provisioned with the Global Administrator role",
+      "description": "Maintain Global Administrator role assignments between 2 and 8 users, counting direct assignments, group memberships, eligible assignments, and active assignments.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "role_assignments",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "role_assignment_count",
+        "expected": {
+          "role": "Global Administrator",
+          "minimumAssignments": 2,
+          "maximumAssignments": 8
+        }
+      },
+      "rationale": "Too few Global Administrators creates a single point of failure; too many expands the attack surface. The 2-8 range ensures resilience while limiting the number of accounts with tenant-wide control.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 7: Highly Privileged User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#7-highly-privileged-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.7.2v1",
+      "title": "Privileged users SHALL be provisioned with finer-grained roles instead of Global Administrator",
+      "description": "Assign more users to specific highly privileged roles (e.g., Exchange Administrator, SharePoint Administrator) than to the Global Administrator role to follow least-privilege principles.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "role_assignments",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "role_assignment_ratio",
+        "expected": {
+          "leastPrivilegeRatio": "more users in fine-grained roles than Global Administrator"
+        }
+      },
+      "rationale": "The principle of least privilege dictates that users should only have the permissions necessary for their specific duties. Global Administrator grants unrestricted access to all tenant settings.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 7: Highly Privileged User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#7-highly-privileged-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.7.3v1",
+      "title": "Privileged users SHALL be provisioned cloud-only accounts separate from on-premises directory or other federated identity providers",
+      "description": "Verify highly privileged users have no OnPremisesImmutableId value, confirming they are cloud-only accounts not synced from on-premises Active Directory.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "role_assignments",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "privileged_account_source",
+        "expected": {
+          "onPremisesSyncEnabled": false,
+          "onPremisesImmutableId": null
+        }
+      },
+      "rationale": "Cloud-only accounts for privileged roles prevent on-premises compromise from escalating to cloud administration. If on-premises AD is compromised, synced admin accounts would also be compromised.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 7: Highly Privileged User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#7-highly-privileged-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.7.4v1",
+      "title": "Permanent active role assignments SHALL NOT be allowed for highly privileged roles",
+      "description": "Use Privileged Identity Management (PIM) for just-in-time access. No permanent active assignments except for emergency access accounts. All assignments must have expiration dates.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "privileged_identity_management",
+      "category_mapped": false,
+      "future_category": "Privileged Identity Management",
+      "automated": true,
+      "recommendation": {
+        "type": "pim_role_settings",
+        "expected": {
+          "permanentActiveAssignments": "none_except_break_glass",
+          "assignmentExpiration": "required"
+        }
+      },
+      "rationale": "Just-in-time access through PIM reduces the window of exposure for privileged accounts. Standing admin access is a high-value target for attackers.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 7: Highly Privileged User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#7-highly-privileged-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.7.5v1",
+      "title": "Provisioning users to highly privileged roles SHALL NOT occur outside of a PAM system",
+      "description": "All role assignments must originate from the Privileged Access Management system. Direct role assignments (indicated by a dash in the Start time field) should not exist.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "privileged_identity_management",
+      "category_mapped": false,
+      "future_category": "Privileged Identity Management",
+      "automated": true,
+      "recommendation": {
+        "type": "pim_role_provisioning",
+        "expected": {
+          "directAssignments": "none",
+          "allAssignmentsViaPAM": true
+        }
+      },
+      "rationale": "Centralizing role provisioning through a PAM system ensures all privileged access is auditable, time-bounded, and subject to approval workflows.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 7: Highly Privileged User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#7-highly-privileged-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.7.6v1",
+      "title": "Activation of the Global Administrator role SHALL require approval",
+      "description": "Enable 'Require approval to activate' setting for Global Administrator role in PIM. Apply to PIM groups with Global Administrator assignments.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "privileged_identity_management",
+      "category_mapped": false,
+      "future_category": "Privileged Identity Management",
+      "automated": true,
+      "recommendation": {
+        "type": "pim_activation_settings",
+        "expected": {
+          "role": "Global Administrator",
+          "requireApproval": true
+        }
+      },
+      "rationale": "Requiring approval for Global Administrator activation adds a human verification step that prevents both unauthorized use and mistakes, providing a critical safeguard for the most powerful role.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 7: Highly Privileged User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#7-highly-privileged-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.7.7v1",
+      "title": "Eligible and active highly privileged role assignments SHALL trigger an alert",
+      "description": "Configure PIM notification settings to send role assignment alerts for eligible and active assignments to a security monitoring mailbox for all highly privileged roles.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "privileged_identity_management",
+      "category_mapped": false,
+      "future_category": "Privileged Identity Management",
+      "automated": true,
+      "recommendation": {
+        "type": "pim_notification_settings",
+        "expected": {
+          "roleAssignmentAlerts": "enabled",
+          "notificationType": ["eligible_assignment", "active_assignment"],
+          "recipient": "security_operations_mailbox"
+        }
+      },
+      "rationale": "Alerting on role assignment changes enables security teams to detect unauthorized privilege escalation in near real-time.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 7: Highly Privileged User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#7-highly-privileged-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.7.8v1",
+      "title": "User activation of the Global Administrator role SHALL trigger an alert",
+      "description": "Configure PIM role activation alert to send notifications to a security monitoring mailbox when the Global Administrator role is activated.",
+      "profiles": ["bod_25_01", "recommended"],
+      "category": "privileged_identity_management",
+      "category_mapped": false,
+      "future_category": "Privileged Identity Management",
+      "automated": true,
+      "recommendation": {
+        "type": "pim_activation_alert",
+        "expected": {
+          "role": "Global Administrator",
+          "activationAlert": "enabled",
+          "recipient": "security_operations_mailbox"
+        }
+      },
+      "rationale": "Global Administrator activation represents the highest-impact administrative action. Real-time alerting ensures security teams can verify legitimacy and respond to unauthorized activation.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 7: Highly Privileged User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#7-highly-privileged-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.7.9v1",
+      "title": "User activation of other highly privileged roles SHOULD trigger an alert",
+      "description": "Configure PIM role activation alerts to send notifications to a security monitoring mailbox for activation of non-Global Administrator highly privileged roles.",
+      "profiles": ["recommended"],
+      "category": "privileged_identity_management",
+      "category_mapped": false,
+      "future_category": "Privileged Identity Management",
+      "automated": true,
+      "recommendation": {
+        "type": "pim_activation_alert",
+        "expected": {
+          "roles": "all_highly_privileged_except_global_admin",
+          "activationAlert": "enabled",
+          "recipient": "security_operations_mailbox"
+        }
+      },
+      "rationale": "While Global Administrator is the most critical role, other highly privileged roles (Privileged Role Administrator, Exchange Administrator, etc.) also have significant impact and should be monitored.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 7: Highly Privileged User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#7-highly-privileged-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.8.1v1",
+      "title": "Guest users SHOULD have limited or restricted access to Microsoft Entra ID directory objects",
+      "description": "Set guest user access permissions to 'Guest users have limited access to properties and memberships of directory objects' or the most restrictive option.",
+      "profiles": ["recommended"],
+      "category": "cross_tenant_access",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "external_collaboration_settings",
+        "expected": {
+          "guestUserRoleId": "2af84b1e-32c8-42b7-82bc-daa82404023b",
+          "note": "This GUID represents 'Guest user access is restricted to properties and memberships of their own directory objects (most restrictive)' or the limited access option"
+        }
+      },
+      "rationale": "Restricting guest directory access prevents external users from enumerating organizational users, groups, and other directory objects that could be used for reconnaissance.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 8: Guest User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#8-guest-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.8.2v1",
+      "title": "Only users with the Guest Inviter role SHOULD be able to invite guest users",
+      "description": "Set guest invite settings to 'Only users assigned to specific admin roles can invite guest users' to prevent uncontrolled external collaboration.",
+      "profiles": ["recommended"],
+      "category": "cross_tenant_access",
+      "category_mapped": true,
+      "automated": true,
+      "recommendation": {
+        "type": "external_collaboration_settings",
+        "expected": {
+          "allowInvitesFrom": "adminsAndGuestInviters"
+        }
+      },
+      "rationale": "Restricting guest invitations to designated roles ensures external user access goes through a controlled process rather than ad-hoc invitations from any user in the organization.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 8: Guest User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#8-guest-user-access"
+        }
+      ]
+    },
+    {
+      "id": "MS.AAD.8.3v1",
+      "title": "Guest invites SHOULD only be allowed to specific external domains that have been authorized by the agency for legitimate business purposes",
+      "description": "Set collaboration restrictions to 'Allow invitations only to the specified domains (most restrictive)' and configure the authorized target domains list.",
+      "profiles": ["recommended"],
+      "category": "cross_tenant_access",
+      "category_mapped": true,
+      "automated": false,
+      "recommendation": {
+        "type": "external_collaboration_settings",
+        "expected": {
+          "allowedTargetDomains": "organization_specific_domain_allowlist",
+          "collaborationRestriction": "allowSpecificDomains"
+        }
+      },
+      "rationale": "Domain-scoped guest invitations prevent unauthorized collaboration with unknown or untrusted external organizations, reducing the risk of data exposure and supply chain attacks.",
+      "confidence": "verified",
+      "references": [
+        {
+          "title": "CISA SCuBA Entra ID Baseline - Section 8: Guest User Access",
+          "url": "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#8-guest-user-access"
+        }
+      ]
+    }
+  ]
+}
